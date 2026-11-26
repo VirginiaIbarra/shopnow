@@ -13,7 +13,8 @@ const UserContext = createContext(null)
 export function UserProvider({ children }) {
   const [usuario, setUsuario] = useState(null)
   const [token, setToken]     = useState(() => localStorage.getItem('token'))
-  const [loading, setLoading] = useState(false)
+  // Si hay token guardado, arrancamos "cargando" hasta recuperar el perfil
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('token')))
   const [error, setError]     = useState(null)
 
   // Al iniciar la app, si hay token guardado, recupera el perfil
@@ -28,7 +29,7 @@ export function UserProvider({ children }) {
         })
         .finally(() => setLoading(false))
     }
-  }, [])
+  }, []) // eslint-disable-line
 
   async function login(email, password) {
     setLoading(true)
@@ -55,13 +56,13 @@ export function UserProvider({ children }) {
     localStorage.removeItem('token')
   }
 
+  // Solo crea la cuenta. El usuario inicia sesión después desde Login.
   async function registro(datos) {
     setLoading(true)
     setError(null)
     try {
       await registerUser(datos)
-      const ok = await login(datos.email, datos.password)
-      return ok
+      return true
     } catch (err) {
       setError(err.message)
       return false

@@ -5,7 +5,7 @@
  */
 
 import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, useLocation, Link } from 'react-router-dom'
 import {
   Container, Box, Typography, TextField,
   Button, Alert, CircularProgress, Paper,
@@ -14,6 +14,7 @@ import { useUser } from '../contexts/UserContext'
 
 export default function Login() {
   const navigate        = useNavigate()
+  const location = useLocation()
   const { login, loading, error } = useUser()
 
   const [form, setForm]         = useState({ email: '', password: '' })
@@ -50,6 +51,12 @@ export default function Login() {
         <Typography color="text.secondary" align="center" sx={{ mb: 4 }}>
           Ingresá a tu cuenta
         </Typography>
+
+        {location.state?.registrado && (
+          <Alert severity="success" sx={{ mb: 3 }}>
+            Cuenta creada. Ahora podés iniciar sesión.
+          </Alert>
+        )}
 
         {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
 

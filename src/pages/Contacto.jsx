@@ -22,15 +22,15 @@ export default function Contacto() {
   }
 
   function validar() {
-    const e = {}
-    if (!form.nombre)  e.nombre  = 'El nombre es requerido'
-    if (!form.email)   e.email   = 'El email es requerido'
-    if (!form.asunto)  e.asunto  = 'El asunto es requerido'
-    if (!form.mensaje) e.mensaje = 'El mensaje es requerido'
-    if (form.email && !/\S+@\S+\.\S+/.test(form.email)) e.email = 'Email inválido'
-    setErrores(e)
-    return Object.keys(e).length === 0
-  }
+  const e = {}
+  if (!form.nombre.trim())  e.nombre  = 'El nombre es requerido'
+  if (!form.email.trim())   e.email   = 'El email es requerido'
+  if (!form.asunto.trim())  e.asunto  = 'El asunto es requerido'
+  if (!form.mensaje.trim()) e.mensaje = 'El mensaje no puede estar vacío'
+  if (form.email && !/\S+@\S+\.\S+/.test(form.email)) e.email = 'Ingresá un email válido (ej: nombre@mail.com)'
+  setErrores(e)
+  return Object.keys(e).length === 0
+}
 
   function handleSubmit(e) {
     e.preventDefault()

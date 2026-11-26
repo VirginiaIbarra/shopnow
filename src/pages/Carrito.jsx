@@ -5,10 +5,11 @@
  * subtotales, total y opciones para eliminar o vaciar.
  */
 
-import { useNavigate, Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   Container, Typography, Box, Button, IconButton,
-  Divider, Paper, Alert,
+  Divider, Paper, Snackbar,
 } from '@mui/material'
 import DeleteIcon        from '@mui/icons-material/Delete'
 import AddIcon           from '@mui/icons-material/Add'
@@ -16,10 +17,13 @@ import RemoveIcon        from '@mui/icons-material/Remove'
 import ShoppingCartIcon  from '@mui/icons-material/ShoppingCart'
 import ArrowForwardIcon  from '@mui/icons-material/ArrowForward'
 import { useCart } from '../contexts/CartContext'
+import { getImageUrl } from '../utils/getImageUrl'
+
+const PLACEHOLDER = 'https://placehold.co/80x80?text=?'
 
 export default function Carrito() {
-  const navigate = useNavigate()
   const { carrito, eliminarProducto, vaciarCarrito, cambiarCantidad, total } = useCart()
+  const [avisoCompra, setAvisoCompra] = useState(false)
 
   if (carrito.length === 0) {
     return (
@@ -49,63 +53,69 @@ export default function Carrito() {
 
         {/* Lista de productos */}
         <Box sx={{ flexGrow: 1 }}>
-          {carrito.map(item => {
-            const imageUrl = Array.isArray(item.images)
-              ? item.images[0]?.replace(/["\[\]]/g, '')
-              : item.images
+          {carrito.map(item => (
+            <Paper
+              key={item.id}
+              elevation={0}
+              sx={{ p: 2, mb: 2, border: '1px solid #e2e8f0', borderRadius: 2, display: 'flex', gap: 2, alignItems: 'center' }}
+            >
+              <Box
+                component="img"
+                src={getImageUrl(item.images, PLACEHOLDER)}
+                alt={item.title}
+                onError={(e) => { e.target.src = PLACEHOLDER }}
+                sx={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 1, flexShrink: 0 }}
+              />
+              <Box sx={{ flexGrow: 1 }}>
+                <Typography fontWeight={600} sx={{ mb: 0.5 }}>{item.title}</Typography>
+                <Typography color="primary" fontWeight={700}>${item.price}</Typography>
+              </Box>
 
-            return (
-              <Paper
-                key={item.id}
-                elevation={0}
-                sx={{ p: 2, mb: 2, border: '1px solid #e2e8f0', borderRadius: 2, display: 'flex', gap: 2, alignItems: 'center' }}
-              >
-                <Box
-                  component="img"
-                  src={imageUrl || 'https://placehold.co/80x80?text=?'}
-                  alt={item.title}
-                  onError={(e) => { e.target.src = 'https://placehold.co/80x80?text=?' }}
-                  sx={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 1, flexShrink: 0 }}
-                />
-                <Box sx={{ flexGrow: 1 }}>
-                  <Typography fontWeight={600} sx={{ mb: 0.5 }}>{item.title}</Typography>
-                  <Typography color="primary" fontWeight={700}>${item.price}</Typography>
-                </Box>
-
-                {/* Controles de cantidad */}
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <IconButton size="small" onClick={() => cambiarCantidad(item.id, item.cantidad - 1)}>
-                    <RemoveIcon fontSize="small" />
-                  </IconButton>
-                  <Typography fontWeight={600} sx={{ minWidth: 24, textAlign: 'center' }}>
-                    {item.cantidad}
-                  </Typography>
-                  <IconButton size="small" onClick={() => cambiarCantidad(item.id, item.cantidad + 1)}>
-                    <AddIcon fontSize="small" />
-                  </IconButton>
-                </Box>
-
-                {/* Subtotal */}
-                <Typography fontWeight={700} sx={{ minWidth: 80, textAlign: 'right' }}>
-                  ${(item.price * item.cantidad).toFixed(2)}
-                </Typography>
-
-                {/* Eliminar */}
-                <IconButton color="error" onClick={() => eliminarProducto(item.id)}>
-                  <DeleteIcon />
+              {/* Controles de cantidad */}
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <IconButton
+                  size="small"
+                  aria-label={`Disminuir cantidad de ${item.title}`}
+                  onClick={() => cambiarCantidad(item.id, item.cantidad - 1)}
+                >
+                  <RemoveIcon fontSize="small" />
                 </IconButton>
-              </Paper>
-            )
-          })}
+                <Typography fontWeight={600} sx={{ minWidth: 24, textAlign: 'center' }}>
+                  {item.cantidad}
+                </Typography>
+                <IconButton
+                  size="small"
+                  aria-label={`Aumentar cantidad de ${item.title}`}
+                  onClick={() => cambiarCantidad(item.id, item.cantidad + 1)}
+                >
+                  <AddIcon fontSize="small" />
+                </IconButton>
+              </Box>
 
-          <Button
-            variant="outlined"
-            color="error"
-            onClick={vaciarCarrito}
-            sx={{ mt: 1 }}
-          >
-            Vaciar carrito
-          </Button>
+              {/* Subtotal */}
+              <Typography fontWeight={700} sx={{ minWidth: 80, textAlign: 'right' }}>
+                ${(item.price * item.cantidad).toFixed(2)}
+              </Typography>
+
+              {/* Eliminar */}
+              <IconButton
+                color="error"
+                aria-label={`Eliminar ${item.title} del carrito`}
+                onClick={() => eliminarProducto(item.id)}
+              >
+                <DeleteIcon />
+              </IconButton>
+            </Paper>
+          ))}
+
+          <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 1 }}>
+            <Button variant="outlined" component={Link} to="/productos">
+              Seguir comprando
+            </Button>
+            <Button variant="outlined" color="error" onClick={vaciarCarrito}>
+              Vaciar carrito
+            </Button>
+          </Box>
         </Box>
 
         {/* Resumen */}
@@ -140,12 +150,21 @@ export default function Carrito() {
             fullWidth
             size="large"
             endIcon={<ArrowForwardIcon />}
+            onClick={() => setAvisoCompra(true)}
             sx={{ bgcolor: '#6366f1', '&:hover': { bgcolor: '#4f46e5' } }}
           >
             Finalizar compra
           </Button>
         </Paper>
       </Box>
+
+      <Snackbar
+        open={avisoCompra}
+        autoHideDuration={3000}
+        onClose={() => setAvisoCompra(false)}
+        message="La finalización de la compra todavía no está disponible."
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      />
     </Container>
   )
 }

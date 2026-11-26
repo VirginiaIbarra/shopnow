@@ -18,8 +18,9 @@ import { fetchProducts }  from '../services/api'
 
 export default function Home() {
   const navigate = useNavigate()
-  const { categories } = useCategories()
+  const { categories, error: errorCategorias } = useCategories()
   const [featured, setFeatured]               = useState([])
+  const [errorFeatured, setErrorFeatured]     = useState(null)
   const [loadingFeatured, setLoadingFeatured] = useState(true)
 
   useEffect(() => {
@@ -28,7 +29,7 @@ export default function Home() {
         const shuffled = data.sort(() => Math.random() - 0.5).slice(0, 8)
         setFeatured(shuffled)
       })
-      .catch(console.error)
+      .catch(err => setErrorFeatured(err.message))
       .finally(() => setLoadingFeatured(false))
   }, [])
 
@@ -101,6 +102,9 @@ export default function Home() {
             Explorar por
           </Typography>
           <Typography variant="h5" fontWeight={700} sx={{ mb: 3 }}>Categorías</Typography>
+          {errorCategorias && (
+            <Typography color="error" sx={{ mb: 2 }}>{errorCategorias}</Typography>
+          )}
           <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
             {categories.map(cat => (
               <Chip
@@ -132,6 +136,11 @@ export default function Home() {
             Ver todos
           </Button>
         </Box>
+
+        {errorFeatured && (
+          <Typography color="error" sx={{ mb: 2 }}>{errorFeatured}</Typography>
+        )}
+
         <Grid container spacing={3}>
           {loadingFeatured
             ? Array.from({ length: 8 }).map((_, i) => (

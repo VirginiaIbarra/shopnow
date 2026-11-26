@@ -3,7 +3,7 @@
  *
  * Barra de navegación principal.
  * Muestra badge con cantidad de items en el carrito.
- * Muestra nombre del usuario si está logueado.
+ * Muestra "Hola, Nombre" si el usuario está logueado.
  * En mobile muestra un menú hamburguesa.
  */
 
@@ -35,6 +35,8 @@ export default function Navbar() {
   const handleUserMenu  = (e) => setAnchorEl(e.currentTarget)
   const handleCloseMenu = () => setAnchorEl(null)
 
+  const primerNombre = usuario?.name?.split(' ')[0]
+
   function handleLogout() {
     logout()
     handleCloseMenu()
@@ -44,7 +46,7 @@ export default function Navbar() {
   const navLinks = [
     { label: 'Inicio',    path: '/' },
     { label: 'Productos', path: '/productos' },
-    { label: 'Contacto', path: '/contacto' },
+    { label: 'Contacto',  path: '/contacto' },
   ]
 
   return (
@@ -86,7 +88,12 @@ export default function Navbar() {
         )}
 
         {/* Ícono carrito */}
-        <IconButton color="inherit" component={Link} to="/carrito">
+        <IconButton
+          color="inherit"
+          component={Link}
+          to="/carrito"
+          aria-label={`Ir al carrito, ${cantidadItems} productos`}
+        >
           <Badge badgeContent={cantidadItems} color="error">
             <ShoppingCartIcon />
           </Badge>
@@ -95,9 +102,21 @@ export default function Navbar() {
         {/* Usuario logueado */}
         {usuario ? (
           <>
-            <IconButton color="inherit" onClick={handleUserMenu}>
-              <AccountCircleIcon />
-            </IconButton>
+            {isMobile ? (
+              <IconButton color="inherit" onClick={handleUserMenu} aria-label="Abrir menú de usuario">
+                <AccountCircleIcon />
+              </IconButton>
+            ) : (
+              <Button
+                color="inherit"
+                onClick={handleUserMenu}
+                startIcon={<AccountCircleIcon />}
+                aria-label="Abrir menú de usuario"
+                sx={{ textTransform: 'none' }}
+              >
+                Hola, {primerNombre}
+              </Button>
+            )}
             <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleCloseMenu}>
               <MenuItem disabled sx={{ fontWeight: 600 }}>{usuario.name}</MenuItem>
               <MenuItem component={Link} to="/perfil" onClick={handleCloseMenu}>Mi perfil</MenuItem>
@@ -112,14 +131,14 @@ export default function Navbar() {
               to="/login"
               sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.4)', ml: 1 }}
             >
-              Ingresar
+              Iniciar sesión
             </Button>
           )
         )}
 
         {/* Hamburguesa mobile */}
         {isMobile && (
-          <IconButton color="inherit" onClick={() => setDrawerOpen(true)}>
+          <IconButton color="inherit" onClick={() => setDrawerOpen(true)} aria-label="Abrir menú de navegación">
             <MenuIcon />
           </IconButton>
         )}
@@ -143,15 +162,22 @@ export default function Navbar() {
             {!usuario ? (
               <ListItem disablePadding>
                 <ListItemButton component={Link} to="/login" onClick={() => setDrawerOpen(false)}>
-                  <ListItemText primary="Ingresar" />
+                  <ListItemText primary="Iniciar sesión" />
                 </ListItemButton>
               </ListItem>
             ) : (
-              <ListItem disablePadding>
-                <ListItemButton onClick={() => { handleLogout(); setDrawerOpen(false) }}>
-                  <ListItemText primary="Cerrar sesión" />
-                </ListItemButton>
-              </ListItem>
+              <>
+                <ListItem disablePadding>
+                  <ListItemButton component={Link} to="/perfil" onClick={() => setDrawerOpen(false)}>
+                    <ListItemText primary={`Hola, ${primerNombre} · Mi perfil`} />
+                  </ListItemButton>
+                </ListItem>
+                <ListItem disablePadding>
+                  <ListItemButton onClick={() => { handleLogout(); setDrawerOpen(false) }}>
+                    <ListItemText primary="Cerrar sesión" />
+                  </ListItemButton>
+                </ListItem>
+              </>
             )}
           </List>
         </Box>

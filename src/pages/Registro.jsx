@@ -2,6 +2,7 @@
  * pages/Registro.jsx
  *
  * Formulario de registro de nuevo usuario con validaciones.
+ * Al registrarse muestra un mensaje y redirige a Login.
  */
 
 import { useState } from 'react'
@@ -18,6 +19,7 @@ export default function Registro() {
 
   const [form, setForm]       = useState({ name: '', email: '', password: '', confirmar: '' })
   const [errores, setErrores] = useState({})
+  const [exito, setExito]     = useState(false)
 
   function handleChange(e) {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))
@@ -26,11 +28,11 @@ export default function Registro() {
 
   function validar() {
     const e = {}
-    if (!form.name)     e.name     = 'El nombre es requerido'
-    if (!form.email)    e.email    = 'El email es requerido'
-    if (!form.password) e.password = 'La contraseña es requerida'
-    if (form.email && !/\S+@\S+\.\S+/.test(form.email)) e.email = 'Email inválido'
-    if (form.password && form.password.length < 4) e.password = 'Mínimo 4 caracteres'
+    if (!form.name.trim())     e.name     = 'El nombre es requerido'
+    if (!form.email.trim())    e.email    = 'El email es requerido'
+    if (!form.password.trim()) e.password = 'La contraseña es requerida'
+    if (form.email && !/\S+@\S+\.\S+/.test(form.email)) e.email = 'Ingresá un email válido (ej: nombre@mail.com)'
+    if (form.password.trim() && form.password.length < 4) e.password = 'La contraseña debe tener al menos 4 caracteres'
     if (form.password !== form.confirmar) e.confirmar = 'Las contraseñas no coinciden'
     setErrores(e)
     return Object.keys(e).length === 0
@@ -39,8 +41,15 @@ export default function Registro() {
   async function handleSubmit(ev) {
     ev.preventDefault()
     if (!validar()) return
-    const ok = await registro({ name: form.name, email: form.email, password: form.password })
-    if (ok) navigate('/')
+    const ok = await registro({
+      name: form.name.trim(),
+      email: form.email.trim(),
+      password: form.password,
+    })
+    if (ok) {
+      setExito(true)
+      setTimeout(() => navigate('/login', { state: { registrado: true } }), 1500)
+    }
   }
 
   return (
@@ -53,9 +62,14 @@ export default function Registro() {
           Completá tus datos para registrarte
         </Typography>
 
+        {exito && (
+          <Alert severity="success" sx={{ mb: 3 }}>
+            ¡Cuenta creada con éxito! Te llevamos a iniciar sesión...
+          </Alert>
+        )}
         {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
 
-        <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+        <Box component="form" onSubmit={handleSubmit} noValidate sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
           <TextField
             label="Nombre completo"
             name="name"
@@ -99,7 +113,7 @@ export default function Registro() {
             type="submit"
             variant="contained"
             size="large"
-            disabled={loading}
+            disabled={loading || exito}
             fullWidth
             sx={{ py: 1.5, bgcolor: '#6366f1', '&:hover': { bgcolor: '#4f46e5' } }}
           >

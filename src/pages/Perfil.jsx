@@ -15,11 +15,12 @@ import EmailIcon         from '@mui/icons-material/Email'
 import AccountCircleIcon from '@mui/icons-material/AccountCircle'
 import { useUser } from '../contexts/UserContext'
 import { useCart } from '../contexts/CartContext'
+import LoadingSpinner from '../components/ui/LoadingSpinner'
 
 export default function Perfil() {
-  const { usuario, logout } = useUser()
+  const { usuario, logout, loading } = useUser()
   const { cantidadItems }   = useCart()
-
+  if (loading) return <LoadingSpinner message="Cargando perfil..." />
   if (!usuario) {
     return (
       <Container maxWidth="sm" sx={{ py: 10, textAlign: 'center' }}>
