@@ -27,10 +27,11 @@ export default function Login() {
 
   function validar() {
     const nuevosErrores = {}
-    if (!form.email)    nuevosErrores.email    = 'El email es requerido'
-    if (!form.password) nuevosErrores.password = 'La contraseña es requerida'
-    if (form.email && !/\S+@\S+\.\S+/.test(form.email))
-      nuevosErrores.email = 'Email inválido'
+    if (!form.email.trim())    nuevosErrores.email    = 'El usuario o email es requerido'
+    if (!form.password.trim()) nuevosErrores.password = 'La contraseña es requerida'
+    // Si escribió un email (tiene @), validamos que el formato sea correcto
+    if (form.email.includes('@') && !/\S+@\S+\.\S+/.test(form.email.trim()))
+      nuevosErrores.email = 'Ingresá un email válido (ej: nombre@mail.com)'
     setErrores(nuevosErrores)
     return Object.keys(nuevosErrores).length === 0
   }
@@ -62,9 +63,9 @@ export default function Login() {
 
         <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
           <TextField
-            label="Email"
+            label="Usuario o email"
             name="email"
-            type="email"
+            type="text"
             value={form.email}
             onChange={handleChange}
             error={!!errores.email}
@@ -101,7 +102,7 @@ export default function Login() {
         </Typography>
 
         <Typography align="center" sx={{ mt: 2, fontSize: '0.8rem' }} color="text.secondary">
-          Podés usar: john@mail.com / changeme
+          Podés usar: emilys / emilyspass
         </Typography>
       </Paper>
     </Container>
